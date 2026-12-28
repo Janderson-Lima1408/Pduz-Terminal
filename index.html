@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDUZ // Partindo de um Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg-page: #121417;
+  --bg-header: #16181c;
+  --bg-card: #1d2026;
+  --bg-card-alt: #242830;
+  --bg-input: #181a1f;
+  --border: #2c3038;
+  --border-light: #3a3f4b;
+
+  --text: #eceff4;
+  --text-dim: #9aa1ac;
+  --text-muted: #68707c;
+
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #eab308;
+  --gold: #f59e0b;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+.up { color: var(--green); }
+.down { color: var(--red); }
+
+/* HEADER */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 54px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.hamburger-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+}
+.hamburger-btn span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+}
+
+.brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+.logo-text {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #fff;
+  line-height: 1.1;
+}
+.logo-sub {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  color: var(--amber);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green);
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.circle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.circle-btn:hover { border-color: #fff; }
+
+/* DRAWER */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 90;
+}
+
+.cards-drawer {
+  position: fixed;
+  top: 0;
+  left: -290px;
+  width: 270px;
+  height: 100vh;
+  background: #17191e;
+  border-right: 1px solid var(--border-light);
+  z-index: 100;
+  transition: left 0.22s ease;
+  display: flex;
+  flex-direction: column;
+}
+.cards-drawer.open { left: 0; }
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.drawer-toggles {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: #373c46;
+  border-radius: 999px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.toggle-row input { display: none; }
+.toggle-row input:checked + .switch { background: var(--green); }
+.toggle-row input:checked + .switch::after { transform: translateX(16px); }
+
+/* MAIN CONTAINER */
+.page-container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 14px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* FAVORITOS */
+.section-title-center {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.favoritos-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fav-clock-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  min-width: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.fav-clock-day { font-size: 12px; color: var(--text-dim); }
+.fav-clock-time { font-size: 17px; font-weight: 700; font-family: var(--font-mono); margin: 2px 0; }
+.fav-clock-date { font-size: 11px; color: var(--text-dim); }
+
+.fav-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px 8px;
+  min-width: 162px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+.fav-card:hover { border-color: var(--border-light); }
+
+.fav-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.fav-remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 11px;
+}
+.fav-remove-btn:hover { color: var(--red); }
+
+.fav-card-mid {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.fav-price {
+  font-size: 17px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.fav-time {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+.fav-pct {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.fav-range-bar {
+  height: 4px;
+  background: #313640;
+  border-radius: 4px;
+  position: relative;
+  margin-top: 2px;
+}
+.fav-range-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+.fav-range-fill.up { background: var(--green); }
+.fav-range-fill.down { background: var(--red); }
+.fav-range-dot {
+  position: absolute;
+  top: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--bg-card);
+  transform: translateX(-50%);
+}
+
+.fav-add-card {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-light);
+  border-radius: 10px;
+  width: 46px;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: 22px;
+}
+.fav-add-card:hover { border-color: #fff; color: #fff; }
+
+/* AI SECTION */
+.ai-header-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 12px;
+}
+
+.ai-input-card, .ai-ideas-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.ai-input-card textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  resize: none;
+}
+.ai-input-card textarea::placeholder { color: var(--text-dim); }
+
+.ai-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ai-chip {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ai-chip.active {
+  background: #2f3542;
+  border-color: #555d6e;
+}
+.ai-chip:not(.active) { opacity: 0.45; }
+
+.ai-generate-btn {
+  background: #2a2e37;
+  border: 1px solid var(--border-light);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-generate-btn:hover { background: #383e4a; }
+
+.ai-ideas-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.ideas-nav button {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 6px;
+}
+.ideas-nav button:hover { color: #fff; }
+
+.ai-idea-text {
+  font-style: italic;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ai-idea-text:hover { text-decoration: underline; }
+
+.ai-output-box {
+  margin-top: 10px;
+  background: #181c24;
+  border: 1px solid #3c4658;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.ai-output-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+.ai-output-content {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+/* DASHBOARD GRID */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.market-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* TOP SPLIT ROW: ASK4NEWS + BONDS LADO A LADO */
+.top-split-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.card-news, .card-bonds {
+  min-width: 0;
+}
+
+.bonds-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px;
+  background: #1a1d23;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.btab {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btab.active {
+  background: #2d323c;
+  color: #fff;
+  border-color: #555e6e;
+}
+
+.bonds-scroll {
+  max-height: 410px;
+  overflow-y: auto;
+  padding: 4px 12px 10px;
+}
+
+.bonds-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #eab308;
+  letter-spacing: 0.4px;
+  margin: 10px 0 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bonds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.bonds-table th {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.bonds-table th.num, .bonds-table td.num { text-align: right; }
+.bonds-table td {
+  padding: 4px 4px;
+  border-bottom: 1px solid #242830;
+  font-size: 12px;
+}
+.bonds-table tbody tr:hover { background: #252932; }
+.bond-unch { color: var(--text-dim); font-size: 11px; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #20232a;
+}
+
+.card-left-actions, .card-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-pill-btn {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.mini-pill-btn:hover { border-color: #fff; }
+.mini-pill-btn.active {
+  background: rgba(234, 179, 8, 0.16);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.round-mini-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-light);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.font-size-ctrl {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  padding: 2px 8px;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.font-size-ctrl button {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.news-live-badge {
+  background: rgba(239, 68, 68, 0.18);
+  color: var(--red);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.att-time {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+/* ASK4NEWS FILTER STRIP & TABLE */
+.news-filter-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  background: #1a1d23;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.news-cat-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ncat {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ncat.active {
+  background: #2d323c;
+  color: #fff;
+  border-color: #555e6e;
+}
+
+#news-search {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  width: 220px;
+  outline: none;
+}
+#news-search:focus { border-color: var(--amber); }
+
+.news-table-wrap {
+  max-height: 410px;
+  overflow-y: auto;
+}
+
+.news-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.news-table th {
+  position: sticky;
+  top: 0;
+  background: #1d2026;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  z-index: 2;
+}
+
+.news-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid #252932;
+  vertical-align: top;
+}
+
+.news-table tbody tr:hover {
+  background: #252932;
+}
+
+.news-table tbody tr.new-flash {
+  animation: newsFlash 2.2s ease;
+}
+@keyframes newsFlash {
+  0% { background: rgba(234, 179, 8, 0.25); }
+  100% { background: transparent; }
+}
+
+.col-time { width: 108px; white-space: nowrap; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+.col-source { width: 110px; text-align: right; white-space: nowrap; }
+
+.headline-text {
+  font-weight: 500;
+  line-height: 1.42;
+}
+.headline-text.urgent { color: #f87171; font-weight: 600; }
+.headline-text.important { color: #eab308; font-weight: 500; }
+.headline-text.normal { color: #e5e7eb; }
+
+.source-link {
+  color: var(--text-dim);
+  text-decoration: underline;
+  font-size: 11px;
+}
+.source-link:hover { color: #fff; }
+
+/* MARKET DATA TABLES INSIDE CARDS */
+.card-table-wrap {
+  padding: 4px 10px 10px;
+  overflow-x: auto;
+}
+
+.mkt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.mkt-table th {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.mkt-table th.num, .mkt-table td.num { text-align: right; }
+
+.mkt-table td {
+  padding: 6px 6px;
+  border-bottom: 1px solid #252932;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.mkt-table tbody tr:hover { background: #252932; }
+
+.asset-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+/* ECONOMIC CALENDAR (LIGHT INNER TABLE LIKE SCREENSHOT) */
+.calendar-wrap {
+  background: #ffffff;
+  color: #1f2937;
+  margin: 8px;
+  border-radius: 6px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+
+.cal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.cal-table th {
+  position: sticky;
+  top: 0;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 11px;
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.cal-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.cal-bulls { color: #f59e0b; letter-spacing: 1px; font-size: 11px; }
+.cal-bulls.high { color: #dc2626; }
+
+/* MODALS & TOAST */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.modal-card {
+  width: 440px;
+  max-width: 92vw;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.modal-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-body label { font-size: 11px; color: var(--text-dim); }
+.modal-body input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 8px;
+  outline: none;
+}
+.cfg-note { font-size: 12px; color: var(--text-dim); line-height: 1.45; }
+.modal-actions { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+.modal-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fav-pick-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--bg-card-alt);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.fav-pick-row:hover { background: #303642; }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 15px;
+}
+.icon-btn:hover { color: #fff; }
+
+.site-footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding-top: 12px;
+}
+
+.toast-box {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 300;
+}
+.toast {
+  background: #232730;
+  border: 1px solid var(--amber);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #14161a; }
+::-webkit-scrollbar-thumb { background: #343944; border-radius: 3px; }
+
+@media (max-width: 1100px) {
+  .top-split-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 960px) {
+  .ai-grid, .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+  <!-- SIDEBAR DRAWER: ADICIONAR/REMOVER CARDS -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="cards-drawer" class="cards-drawer">
+    <div class="drawer-header">
+      <span>🎛️ Adicionar/Remover cards</span>
+      <button id="drawer-close" class="icon-btn" title="Fechar">✕</button>
+    </div>
+    <div id="drawer-toggles" class="drawer-toggles"></div>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button id="btn-menu" class="hamburger-btn" title="Adicionar/Remover cards">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand-logo">
+      <span class="logo-text">PDUZ</span>
+      <span class="logo-sub">Partindo de um Zero</span>
+    </div>
+    <div class="header-right">
+      <span id="live-status-pill" class="live-pill">● AO VIVO</span>
+      <button id="btn-refresh-all" class="circle-btn" title="Atualizar Notícias e Cotações Agora">↻</button>
+      <button id="btn-settings" class="circle-btn" title="Configurar APIs Gratuitas (IA / B3 / EUA)">⚙</button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- FAVORITOS -->
+    <section class="favoritos-section">
+      <div class="section-title-center">
+        <span>📡 FAVORITOS</span>
+      </div>
+      <div class="favoritos-strip" id="favoritos-strip">
+        <!-- Clock Card + Quote Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- MODULAR CARDS DASHBOARD (PDUZnews + PDUZ Bonds LADO A LADO + MERCADOS + CALENDÁRIO) -->
+    <section id="dashboard-grid" class="dashboard-grid">
+      <div class="top-split-row">
+        <!-- PDUZnews CARD (PRIORIDADE MÁXIMA - TEMPO REAL + ATT FORÇADA 5m) -->
+        <article class="market-card card-news" data-card-id="ask4news">
+          <div class="card-header">
+            <div class="card-left-actions">
+              <div class="font-size-ctrl">
+                <button id="news-font-dec" title="Diminuir texto">-</button>
+                <span>Texto</span>
+                <button id="news-font-inc" title="Aumentar texto">+</button>
+              </div>
+              <button id="btn-sound-news" class="mini-pill-btn active" title="Bip sonoro para novas notícias">🔊 Bip ON</button>
+            </div>
+            <div class="card-title">📰 PDUZnews <span id="news-live-dot" class="news-live-badge">LIVE</span> <span id="news-last-att" class="att-time">--:--</span></div>
+            <div class="card-right-actions">
+              <button id="btn-translate-news" class="mini-pill-btn" title="Alternar idioma / traduzir manchetes">🌐 Traduzir</button>
+              <button id="btn-pause-news" class="round-mini-btn" title="Pausar/Retomar atualização automática">⏸</button>
+            </div>
+          </div>
+          <div class="news-filter-strip">
+            <div class="news-cat-tabs" id="news-cat-tabs">
+              <button class="ncat active" data-cat="ALL">TODAS</button>
+              <button class="ncat" data-cat="URGENT">URGENTE</button>
+              <button class="ncat" data-cat="BR">BRASIL / B3</button>
+              <button class="ncat" data-cat="GLOBAL">GLOBAL / EUA</button>
+              <button class="ncat" data-cat="CRYPTO">CRIPTO</button>
+            </div>
+            <input id="news-search" type="text" placeholder="Filtrar manchetes..." autocomplete="off" />
+          </div>
+          <div class="news-table-wrap">
+            <table class="news-table">
+              <thead>
+                <tr>
+                  <th class="col-time">DATA</th>
+                  <th class="col-headline">NOTÍCIA</th>
+                  <th class="col-source">FONTE</th>
+                </tr>
+              </thead>
+              <tbody id="ask4news-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- PDUZ Bonds CARD (ESTILO CNBC - LADO A LADO COM PDUZnews + ATT FORÇADA 10m) -->
+        <article class="market-card card-bonds" data-card-id="bonds">
+          <div class="card-header">
+            <span id="bonds-last-att" class="att-time">Att: --:--</span>
+            <div class="card-title">🏛️ PDUZ Bonds <span id="bonds-src-badge" class="news-live-badge">CNBC</span></div>
+            <button id="btn-refresh-bonds" class="round-mini-btn" title="Atualizar PDUZ Bonds agora">↻</button>
+          </div>
+          <div class="bonds-tabs" id="bonds-tabs">
+            <button class="btab active" data-bgroup="ALL">TODOS</button>
+            <button class="btab" data-bgroup="US">U.S. TREASURYS</button>
+            <button class="btab" data-bgroup="UK">U.K. GILT</button>
+            <button class="btab" data-bgroup="DE">GERMANY BUND</button>
+            <button class="btab" data-bgroup="BR">BRASIL DI</button>
+          </div>
+          <div id="bonds-body" class="bonds-scroll"></div>
+        </article>
+      </div>
+
+      <!-- MARKET CARDS & CALENDAR INJECTED BY JS -->
+    </section>
+
+    <footer class="site-footer">
+      <p>PDUZ (Partindo de um Zero) — PDUZnews em tempo real via Feeds RSS (InfoMoney, Investing, CNBC, CoinDesk, Yahoo) · PDUZ Bonds (CNBC) · Cryptos (Binance) · Câmbio (ER-API).</p>
+    </footer>
+  </main>
+
+  <!-- MODAL: ADICIONAR FAVORITO -->
+  <div id="fav-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>➕ Adicionar aos Favoritos</span>
+        <button id="fav-modal-close" class="icon-btn">✕</button>
+      </div>
+      <div id="fav-modal-list" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES DE API -->
+  <div id="cfg-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>⚙ Configurações de Cotações</span>
+        <button id="cfg-modal-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="cfg-note">
+          As notícias (PDUZnews), PDUZ Bonds (CNBC), Cripto (Binance) e Câmbio/DXY funcionam <b>sem nenhuma chave</b>.
+          Opcionalmente, adicione chaves gratuitas para cotações de ações B3 e EUA:
+        </p>
+        <label>Brapi Token (cotações B3 em tempo real - brapi.dev)</label>
+        <input id="cfg-brapi" type="password" placeholder="Token Brapi..." />
+
+        <label>Finnhub API Key (ações EUA - finnhub.io)</label>
+        <input id="cfg-finnhub" type="password" placeholder="Key Finnhub..." />
+
+        <div class="modal-actions">
+          <button id="cfg-save" class="ai-generate-btn">Salvar e Atualizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box"></div>
+
+  <script>
+// Ask4Trade & ASK4NEWS Data Engine (Free Live RSS + Binance + Open ER-API + AwesomeAPI + Optional Gemini/Brapi/Finnhub)
+
+window.ASK4_DATA = (() => {
+  const CARD_DEFINITIONS = [
+    { id: 'ask4news', label: 'PDUZnews', defaultOn: true },
+    { id: 'bonds', label: 'PDUZ Bonds', defaultOn: true },
+    { id: 'america', label: 'América', defaultOn: true },
+    { id: 'europa', label: 'Europa', defaultOn: true },
+    { id: 'dxy', label: 'DXY', defaultOn: true },
+    { id: 'futuros', label: 'Futuros (CFDs)', defaultOn: true },
+    { id: 'calendario', label: 'Calendário', defaultOn: true },
+    { id: 'asia', label: 'Ásia/Pacífico', defaultOn: true },
+    { id: 'b3', label: 'B3', defaultOn: false },
+    { id: 'cryptos', label: 'Cryptos', defaultOn: true }
+  ];
+
+  const QUOTES = {
+    // FAVORITOS
+    VIX:       { sym: 'VIX', flag: '🇺🇸', name: 'VIX', price: 17.82, pct: -3.97, low: 17.40, high: 19.10, time: '18:59:58', dec: 2 },
+    BCOM:      { sym: 'BCOM', flag: '🌐', name: 'BCOM', price: 124.51, pct: -1.33, low: 123.90, high: 126.40, time: '17:30:00', dec: 2 },
+    MIN_FERRO: { sym: 'MIN_FERRO', flag: '⛏️', name: 'MIN. FERRO', price: 618.50, pct: -1.12, low: 612.00, high: 628.00, time: '12:00:00', dec: 2 },
+    WTI:       { sym: 'WTI', flag: '🛢️', name: 'WTI', price: 80.12, pct: -1.00, low: 79.60, high: 81.40, time: '18:59:59', dec: 2 },
+    DXY:       { sym: 'DXY', flag: '🇺🇸', name: 'DXY', price: 106.15, pct: 0.37, low: 105.60, high: 106.25, time: '18:59:54', dec: 2 },
+
+    // AMÉRICA
+    DJI:    { sym: 'DJI', flag: '🇺🇸', name: 'Dow Jones', price: 50481.92, pct: -0.11, time: '17:59:59', dec: 2 },
+    IBOV:   { sym: 'IBOV', flag: '🇧🇷', name: 'IBOV', price: 166997.00, pct: 0.01, time: '17:59:59', dec: 2, brapi: '^BVSP' },
+    IXIC:   { sym: 'IXIC', flag: '🇺🇸', name: 'NASDAQ', price: 25090.63, pct: -0.38, time: '17:59:59', dec: 2 },
+    RUT:    { sym: 'RUT', flag: '🇺🇸', name: 'Russell 2k', price: 2694.34, pct: -0.26, time: '17:59:58', dec: 2 },
+    SP500:  { sym: 'SP500', flag: '🇺🇸', name: 'S&P500', price: 7418.97, pct: -0.16, time: '17:59:59', dec: 2, finnhub: 'SPY' },
+    IPC:    { sym: 'IPC', flag: '🇲🇽', name: 'S&P/BMV IPC', price: 71155.01, pct: 0.47, time: '17:59:59', dec: 2 },
+
+    // EUROPA
+    CAC40:  { sym: 'CAC40', flag: '🇫🇷', name: 'CAC 40', price: 8401.16, pct: 0.23, time: '13:35:59', dec: 2 },
+    DAX:    { sym: 'DAX', flag: '🇩🇪', name: 'DAX', price: 26442.09, pct: 0.52, time: '13:11:28', dec: 2 },
+    STOXX:  { sym: 'STOXX', flag: '🇪🇺', name: 'EuroStoxx 50', price: 6289.25, pct: 0.51, time: '13:38:59', dec: 2 },
+    FTSE:   { sym: 'FTSE', flag: '🇬🇧', name: 'FTSE 100', price: 10938.00, pct: 0.28, time: '09:35:59', dec: 2 },
+    MIB:    { sym: 'MIB', flag: '🇮🇹', name: 'FTSE MIB', price: 51396.54, pct: 0.40, time: '13:09:29', dec: 2 },
+    IBEX:   { sym: 'IBEX', flag: '🇪🇸', name: 'IBEX 35', price: 19537.60, pct: 0.03, time: '13:17:15', dec: 2 },
+
+    // DXY / FX
+    USDCAD: { sym: 'USDCAD', flag: '🇨🇦', name: 'USD/CAD', price: 1.44, pct: -0.01, time: '19:55:18', dec: 2, fxKey: 'CAD' },
+    USDCHF: { sym: 'USDCHF', flag: '🇨🇭', name: 'USD/CHF', price: 0.86, pct: 0.01, time: '19:56:41', dec: 2, fxKey: 'CHF' },
+    USDEUR: { sym: 'USDEUR', flag: '🇪🇺', name: 'USD/EUR', price: 0.94, pct: -0.01, time: '19:56:39', dec: 2, fxKey: 'EUR' },
+    USDGBP: { sym: 'USDGBP', flag: '🇬🇧', name: 'USD/GBP', price: 0.78, pct: -0.01, time: '19:56:39', dec: 2, fxKey: 'GBP' },
+    USDJPY: { sym: 'USDJPY', flag: '🇯🇵', name: 'USD/JPY', price: 162.73, pct: 0.01, time: '19:56:41', dec: 2, fxKey: 'JPY' },
+    USDBRL: { sym: 'USDBRL', flag: '🇧🇷', name: 'USD/BRL', price: 6.14, pct: 0.22, time: '19:56:42', dec: 2, fxKey: 'BRL' },
+
+    // FUTUROS
+    CHINA50_F: { sym: 'CHINA50_F', flag: '🇨🇳', name: 'ChinaA50_F', price: 12580.00, pct: -0.04, time: '17:43:58', dec: 2 },
+    DAX_F:     { sym: 'DAX_F', flag: '🇩🇪', name: 'DAX_F', price: 26716.00, pct: 0.65, time: '18:58:50', dec: 2 },
+    STOXX_F:   { sym: 'STOXX_F', flag: '🇪🇺', name: 'EuroStoxx50_F', price: 6333.00, pct: 0.92, time: '18:03:22', dec: 2 },
+    FTSE_F:    { sym: 'FTSE_F', flag: '🇬🇧', name: 'FTSE100_F', price: 10967.50, pct: 0.40, time: '09:49:59', dec: 2 },
+    IBOV_F:    { sym: 'IBOV_F', flag: '🇧🇷', name: 'Ibovespa_F', price: 169558.00, pct: 0.04, time: '17:54:59', dec: 2 },
+    NQ_F:      { sym: 'NQ_F', flag: '🇺🇸', name: 'NASDAQ_F', price: 27926.20, pct: -0.28, time: '18:59:59', dec: 2 },
+    NK_F:      { sym: 'NK_F', flag: '🇯🇵', name: 'Nikkei225_F', price: 60772.50, pct: 0.93, time: '17:58:59', dec: 2 },
+    SP_F:      { sym: 'SP_F', flag: '🇺🇸', name: 'S&P500_F', price: 7418.10, pct: -0.17, time: '18:59:59', dec: 2 },
+
+    // ÁSIA / PACÍFICO
+    HSI:    { sym: 'HSI', flag: '🇭🇰', name: 'Hang Seng', price: 22383.55, pct: -1.38, time: '04:59:59', dec: 2 },
+    KOSPI:  { sym: 'KOSPI', flag: '🇰🇷', name: 'Kospi', price: 5139.09, pct: -2.05, time: '03:29:59', dec: 2 },
+    N225:   { sym: 'N225', flag: '🇯🇵', name: 'Nikkei225', price: 60014.00, pct: -0.38, time: '03:30:29', dec: 2 },
+    SSEC:   { sym: 'SSEC', flag: '🇨🇳', name: 'Shanghai', price: 3553.67, pct: -0.11, time: '03:59:59', dec: 2 },
+    ASX200: { sym: 'ASX200', flag: '🇦🇺', name: 'S&P ASX 200', price: 9026.90, pct: 0.65, time: '00:09:59', dec: 2 },
+    TOPIX:  { sym: 'TOPIX', flag: '🇯🇵', name: 'TOPIX', price: 3916.57, pct: 0.14, time: '03:30:29', dec: 2 },
+
+    // B3
+    PETR4: { sym: 'PETR4', flag: '🇧🇷', name: 'Petrobras PN', price: 38.42, pct: 1.69, time: '17:59:00', dec: 2, brapi: 'PETR4' },
+    VALE3: { sym: 'VALE3', flag: '🇧🇷', name: 'Vale ON', price: 59.85, pct: -0.83, time: '17:59:00', dec: 2, brapi: 'VALE3' },
+    ITUB4: { sym: 'ITUB4', flag: '🇧🇷', name: 'Itaú PN', price: 34.18, pct: 0.88, time: '17:59:00', dec: 2, brapi: 'ITUB4' },
+    BBAS3: { sym: 'BBAS3', flag: '🇧🇷', name: 'Banco do Brasil', price: 26.74, pct: 1.10, time: '17:59:00', dec: 2, brapi: 'BBAS3' },
+    WEGE3: { sym: 'WEGE3', flag: '🇧🇷', name: 'WEG ON', price: 54.60, pct: 1.58, time: '17:59:00', dec: 2, brapi: 'WEGE3' },
+
+    // CRYPTOS (LIVE BINANCE)
+    BTC: { sym: 'BTC', flag: '₿', name: 'BTC/USDT', price: 94250.00, pct: 1.24, time: 'LIVE', dec: 2, binance: 'BTCUSDT' },
+    ETH: { sym: 'ETH', flag: 'Ξ', name: 'ETH/USDT', price: 3380.50, pct: 0.95, time: 'LIVE', dec: 2, binance: 'ETHUSDT' },
+    SOL: { sym: 'SOL', flag: '◎', name: 'SOL/USDT', price: 192.40, pct: 2.15, time: 'LIVE', dec: 2, binance: 'SOLUSDT' },
+    XRP: { sym: 'XRP', flag: '✕', name: 'XRP/USDT', price: 2.18, pct: -0.45, time: 'LIVE', dec: 4, binance: 'XRPUSDT' }
+  };
+
+  const CARD_GROUPS = {
+    america:   { title: '🌐 AMÉRICA', keys: ['DJI', 'IBOV', 'IXIC', 'RUT', 'SP500', 'IPC'] },
+    europa:    { title: '🌐 EUROPA', keys: ['CAC40', 'DAX', 'STOXX', 'FTSE', 'MIB', 'IBEX'] },
+    dxy:       { title: '💵 DXY', keys: ['DXY', 'USDCAD', 'USDCHF', 'USDEUR', 'USDGBP', 'USDJPY', 'USDBRL'] },
+    futuros:   { title: '📊 FUTUROS (CFDS)', keys: ['CHINA50_F', 'DAX_F', 'STOXX_F', 'FTSE_F', 'IBOV_F', 'NQ_F', 'NK_F', 'SP_F'] },
+    asia:      { title: '🌏 ÁSIA/PACÍFICO', keys: ['HSI', 'KOSPI', 'N225', 'SSEC', 'ASX200', 'TOPIX'] },
+    b3:        { title: '🇧🇷 B3 (AÇÕES)', keys: ['PETR4', 'VALE3', 'ITUB4', 'BBAS3', 'WEGE3'] },
+    cryptos:   { title: '🪙 CRYPTOS (AO VIVO)', keys: ['BTC', 'ETH', 'SOL', 'XRP'] }
+  };
+
+  const BONDS_GROUPS = [
+    {
+      id: 'US',
+      title: '🇺🇸 U.S. Treasurys',
+      rows: [
+        { symbol: 'US 1-MO', yield: 4.226, change: -0.003, cnbc: 'US1M' },
+        { symbol: 'US 2-MO', yield: 4.369, change: 0, cnbc: 'US2M' },
+        { symbol: 'US 3-MO', yield: 4.426, change: 0, cnbc: 'US3M' },
+        { symbol: 'US 4-MO', yield: 4.548, change: 0, cnbc: 'US4M' },
+        { symbol: 'US 6-MO', yield: 4.668, change: 0.005, cnbc: 'US6M' },
+        { symbol: 'US 1-YR', yield: 4.752, change: 0, cnbc: 'US1Y' },
+        { symbol: 'US 3-YR', yield: 4.848, change: -0.010, cnbc: 'US3Y' },
+        { symbol: 'US 5-YR', yield: 4.861, change: -0.009, cnbc: 'US5Y' },
+        { symbol: 'US 7-YR', yield: 4.930, change: -0.008, cnbc: 'US7Y' },
+        { symbol: 'US 10-YR', yield: 5.026, change: -0.010, cnbc: 'US10Y' },
+        { symbol: 'US 20-YR', yield: 5.461, change: -0.010, cnbc: 'US20Y' },
+        { symbol: 'US 30-YR', yield: 5.318, change: -0.008, cnbc: 'US30Y' }
+      ]
+    },
+    {
+      id: 'UK',
+      title: '🇬🇧 U.K. Government Bonds (GILT)',
+      rows: [
+        { symbol: 'UK 2-YR', yield: 4.660, change: 0.005, cnbc: 'UK2Y-GB' },
+        { symbol: 'UK 5-YR', yield: 4.685, change: 0.004, cnbc: 'UK5Y-GB' },
+        { symbol: 'UK 10-YR', yield: 5.033, change: -0.004, cnbc: 'UK10Y-GB' },
+        { symbol: 'UK 30-YR', yield: 5.555, change: -0.012, cnbc: 'UK30Y-GB' }
+      ]
+    },
+    {
+      id: 'DE',
+      title: '🇩🇪 German Government Bonds (BUND)',
+      rows: [
+        { symbol: 'BUND 10-YR', yield: 3.259, change: 0.007, cnbc: 'DE10Y-DE' },
+        { symbol: 'GER 20-YR', yield: 3.677, change: 0.009, cnbc: 'DE20Y-DE' },
+        { symbol: 'GER 30-YR', yield: 3.732, change: 0.010, cnbc: 'DE30Y-DE' }
+      ]
+    },
+    {
+      id: 'BR',
+      title: '🇧🇷 Brasil Juros / DI Futuro',
+      rows: [
+        { symbol: 'BR 1-YR (DI1F27)', yield: 14.850, change: 0.040 },
+        { symbol: 'BR 2-YR (DI1F28)', yield: 14.920, change: 0.055 },
+        { symbol: 'BR 5-YR (DI1F31)', yield: 14.680, change: -0.020 },
+        { symbol: 'BR 10-YR (DI1F35)', yield: 14.450, change: -0.035 }
+      ]
+    }
+  ];
+
+  async function fetchCNBCBonds() {
+    try {
+      const syms = BONDS_GROUPS.flatMap(g => g.rows).filter(r => r.cnbc).map(r => r.cnbc).join('|');
+      const url = `https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent(syms)}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1`;
+      const res = await fetch(url);
+      if (!res.ok) return false;
+      const data = await res.json();
+      const quotes = data?.FormattedQuoteResult?.FormattedQuote;
+      if (!Array.isArray(quotes)) return false;
+      quotes.forEach(q => {
+        const row = BONDS_GROUPS.flatMap(g => g.rows).find(r => r.cnbc === q.symbol);
+        if (!row) return;
+        const last = parseFloat(String(q.last || '').replace('%', '').replace(',', '.'));
+        const chg = parseFloat(String(q.change || '').replace('%', '').replace(',', '.'));
+        if (!isNaN(last)) row.yield = last;
+        if (!isNaN(chg)) row.change = chg;
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const CALENDAR_EVENTS = [
+    { time: '05:30', flag: '🇭🇰', bulls: 2, event: 'Exportações (Mensal) (Nov)', actual: '43,3%', forecast: '65,6%', prev: '17,5%' },
+    { time: '07:30', flag: '🇮🇳', bulls: 2, event: 'Produção Industrial (Mensal) (Nov)', actual: '2,8%', forecast: '15,5%', prev: '0,4%' },
+    { time: '08:25', flag: '🇧🇷', bulls: 3, event: 'Boletim Focus (Banco Central)', actual: '--', forecast: '--', prev: '--' },
+    { time: '08:30', flag: '🇧🇷', bulls: 2, event: 'Empréstimos Bancários (Mensal)', actual: '0,8%', forecast: '0,4%', prev: '0,5%' },
+    { time: '10:30', flag: '🇺🇸', bulls: 3, event: 'Pedidos Iniciais de Seguro-Desemprego', actual: '219K', forecast: '224K', prev: '220K' },
+    { time: '12:00', flag: '🇺🇸', bulls: 3, event: 'Estoques de Petróleo Bruto (EIA)', actual: '-1.4M', forecast: '-1.9M', prev: '-4.2M' },
+    { time: '16:00', flag: '🇺🇸', bulls: 3, event: 'Ata do FOMC / Declaração Fed', actual: '--', forecast: '--', prev: '--' }
+  ];
+
+  // RSS FEEDS GRATUITOS VIA RSS2JSON (FONTES OFICIAIS & MERCADO GLOBAL)
+  const MAX_NEWS_ITEMS = 50;
+  const RSS_SOURCES = [
+    { url: 'https://www.financialjuice.com/feed.ashx?xy=rss', source: 'FinancialJuice', cat: 'GLOBAL' },
+    { url: 'https://www.infomoney.com.br/feed/', source: 'InfoMoney', cat: 'BR' },
+    { url: 'https://pox.globo.com/rss/valor', source: 'Valor', cat: 'BR' },
+    { url: 'https://br.investing.com/rss/news.rss', source: 'Investing BR', cat: 'BR' },
+    { url: 'https://www.cepea.esalq.usp.br/br/rss.aspx', source: 'CEPEA', cat: 'BR' },
+    { url: 'https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias', source: 'BC Brasil', cat: 'BR' },
+    { url: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114', source: 'CNBC', cat: 'GLOBAL' },
+    { url: 'https://www.ft.com/rss/home', source: 'FT', cat: 'GLOBAL' },
+    { url: 'https://www.scmp.com/rss/5/feed', source: 'SCMP', cat: 'GLOBAL' },
+    { url: 'https://247wallst.com/feed/', source: '247 Wall St.', cat: 'GLOBAL' },
+    { url: 'https://www.federalreserve.gov/feeds/press_all.xml', source: 'FED', cat: 'GLOBAL' },
+    { url: 'https://fredblog.stlouisfed.org/feed/', source: 'FRED St. Louis', cat: 'GLOBAL' },
+    { url: 'https://www.ecb.europa.eu/rss/press.html', source: 'BCE (Europa)', cat: 'GLOBAL' },
+    { url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', source: 'CoinDesk', cat: 'CRYPTO' },
+    { url: 'https://finance.yahoo.com/news/rssindex', source: 'Yahoo Fin', cat: 'GLOBAL' }
+  ];
+
+  const FALLBACK_NEWS = [
+    { id: 'f1', time: '19:42', dateStr: '28/Dez', ts: Date.now() - 120000, headline: 'Tensões no Oriente Médio mantêm petróleo WTI e Brent sob forte volatilidade nos contratos futuros.', source: 'FinancialJuice', link: '#', cat: 'GLOBAL', level: 'urgent' },
+    { id: 'f2', time: '19:27', dateStr: '28/Dez', ts: Date.now() - 300000, headline: 'Bitcoin oscila após restrições comerciais de semicondutores afetarem apetite global por risco.', source: 'Investing', link: '#', cat: 'CRYPTO', level: 'important' },
+    { id: 'f3', time: '19:13', dateStr: '28/Dez', ts: Date.now() - 600000, headline: 'Mercado acompanha articulações no Congresso e projeções fiscais para o próximo trimestre.', source: 'Valor', link: '#', cat: 'BR', level: 'important' },
+    { id: 'f4', time: '18:48', dateStr: '28/Dez', ts: Date.now() - 900000, headline: 'Nvidia ($NVDA) registra movimentação relevante de insiders e mantém foco em demanda de IA.', source: 'FinancialJuice', link: '#', cat: 'GLOBAL', level: 'urgent' },
+    { id: 'f5', time: '18:37', dateStr: '28/Dez', ts: Date.now() - 1200000, headline: 'Petrobras serve de contrapeso positivo e Ibovespa fecha sessão estável aos 166.997 pontos.', source: 'InfoMoney', link: '#', cat: 'BR', level: 'normal' }
+  ];
+
+  function classifyLevel(title) {
+    const t = title.toLowerCase();
+    const urgentWords = ['attack', 'ataque', 'killed', 'mortos', 'war', 'guerra', 'fed', 'fomc', 'copom', 'selic', 'crash', 'emergenc', 'tariff', 'tarifa', 'breaking', 'urgente', 'nvda', 'gifts'];
+    if (urgentWords.some(w => t.includes(w))) return 'urgent';
+    const impWords = ['bitcoin', 'btc', 'oil', 'petróleo', 'petrobras', 'vale', 'ibovespa', 'dólar', 'dollar', 'trump', 'china', 'inflation', 'inflação', 'gdp', 'pib', 'payroll', 'lula'];
+    if (impWords.some(w => t.includes(w))) return 'important';
+    return 'normal';
+  }
+
+  function formatDateParts(pubDate) {
+    let d;
+    if (!pubDate) {
+      d = new Date();
+    } else if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(pubDate.trim())) {
+      // rss2json retorna em UTC sem o "Z" no final -> forçar UTC para converter corretamente para Brasília
+      d = new Date(pubDate.trim().replace(' ', 'T') + 'Z');
+    } else {
+      d = new Date(pubDate);
+    }
+    const valid = isNaN(d.getTime()) ? new Date() : d;
+    const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const parts = new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: 'numeric',
+      hour12: false
+    }).formatToParts(valid);
+    const get = t => (parts.find(p => p.type === t) || {}).value || '00';
+    const hh = get('hour').padStart(2, '0');
+    const mm = get('minute').padStart(2, '0');
+    const dd = get('day').padStart(2, '0');
+    const mon = months[Math.max(0, parseInt(get('month'), 10) - 1)] || 'Dez';
+    return { time: `${hh}:${mm}`, dateStr: `${dd}/${mon}`, ts: valid.getTime() };
+  }
+
+  function parseXMLFeed(xmlText, src) {
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    const items = Array.from(doc.querySelectorAll('item, entry'));
+    const out = [];
+    items.slice(0, 12).forEach(node => {
+      const rawTitle = (node.querySelector('title')?.textContent || '').replace(/<[^>]*>/g, '').trim();
+      if (!rawTitle) return;
+      const linkNode = node.querySelector('link');
+      const link = (linkNode?.getAttribute('href') || linkNode?.textContent || '#').trim();
+      const pubRaw = (
+        node.querySelector('pubDate')?.textContent ||
+        node.querySelector('published')?.textContent ||
+        node.querySelector('updated')?.textContent ||
+        node.querySelector('dc\\:date, date')?.textContent ||
+        ''
+      ).trim();
+      const { time, dateStr, ts } = formatDateParts(pubRaw);
+      out.push({
+        id: link !== '#' ? link : rawTitle,
+        time,
+        dateStr,
+        ts,
+        headline: rawTitle,
+        source: src.source,
+        link,
+        cat: src.cat,
+        level: classifyLevel(rawTitle)
+      });
+    });
+    return out;
+  }
+
+  async function fetchSingleFeed(src) {
+    // 1) Tenta XML direto via corsproxy.io (sem cache do rss2json!)
+    try {
+      const r1 = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(src.url)}`, { cache: 'no-store' });
+      if (r1.ok) {
+        const txt = await r1.text();
+        if (txt.includes('<item') || txt.includes('<entry')) {
+          const parsed = parseXMLFeed(txt, src);
+          if (parsed.length) return parsed;
+        }
+      }
+    } catch {}
+
+    // 2) Fallback: allorigins raw com cache-bust
+    try {
+      const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(src.url)}&_=${Date.now()}`, { cache: 'no-store' });
+      if (r2.ok) {
+        const txt = await r2.text();
+        if (txt.includes('<item') || txt.includes('<entry')) {
+          const parsed = parseXMLFeed(txt, src);
+          if (parsed.length) return parsed;
+        }
+      }
+    } catch {}
+
+    // 3) Fallback: rss2json (sem _t na URL para não tomar 422/rate-limit)
+    try {
+      const r3 = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}`);
+      if (r3.ok) {
+        const data = await r3.json();
+        if (data.status === 'ok' && Array.isArray(data.items)) {
+          return data.items.slice(0, 10).map(item => {
+            const cleanTitle = (item.title || '').replace(/<[^>]*>/g, '').trim();
+            const { time, dateStr, ts } = formatDateParts(item.pubDate);
+            return {
+              id: item.link || item.guid || cleanTitle,
+              time,
+              dateStr,
+              ts,
+              headline: cleanTitle,
+              source: src.source,
+              link: item.link || '#',
+              cat: src.cat,
+              level: classifyLevel(cleanTitle)
+            };
+          }).filter(x => x.headline);
+        }
+      }
+    } catch {}
+
+    return [];
+  }
+
+  async function fetchLiveRSSNews() {
+    const collected = [];
+    const results = await Promise.allSettled(RSS_SOURCES.map(src => fetchSingleFeed(src)));
+    results.forEach(r => {
+      if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+        collected.push(...r.value);
+      }
+    });
+
+    if (!collected.length) return FALLBACK_NEWS;
+    // Deduplica por headline normalizada caso dois feeds repitam
+    const seen = new Set();
+    const unique = [];
+    collected.sort((a, b) => b.ts - a.ts).forEach(item => {
+      const key = item.headline.toLowerCase().slice(0, 80);
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(item);
+      }
+    });
+    return unique.slice(0, MAX_NEWS_ITEMS);
+  }
+
+  const translateCache = new Map();
+  async function translateToPT(text) {
+    if (translateCache.has(text)) return translateCache.get(text);
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      if (!res.ok) return text;
+      const data = await res.json();
+      const translated = (data[0] || []).map(part => part[0]).join('');
+      if (translated) translateCache.set(text, translated);
+      return translated || text;
+    } catch {
+      return text;
+    }
+  }
+
+  async function fetchBinancePrices() {
+    try {
+      const syms = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT'];
+      const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`);
+      if (!res.ok) return;
+      const arr = await res.json();
+      const nowStr = new Date().toTimeString().slice(0, 8);
+      arr.forEach(d => {
+        const q = Object.values(QUOTES).find(x => x.binance === d.symbol);
+        if (!q) return;
+        q.price = parseFloat(d.lastPrice);
+        q.pct = parseFloat(d.priceChangePercent);
+        q.time = nowStr;
+      });
+    } catch {}
+  }
+
+  async function fetchLiveFX() {
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.rates) return;
+      const nowStr = new Date().toTimeString().slice(0, 8);
+      Object.values(QUOTES).forEach(q => {
+        if (q.fxKey && data.rates[q.fxKey]) {
+          q.price = Number(data.rates[q.fxKey].toFixed(2));
+          q.time = nowStr;
+        }
+      });
+    } catch {}
+  }
+
+  async function fetchBrapi(token) {
+    if (!token) return;
+    try {
+      const list = Object.values(QUOTES).filter(q => q.brapi).map(q => q.brapi).join(',');
+      const res = await fetch(`https://brapi.dev/api/quote/${encodeURIComponent(list)}?token=${encodeURIComponent(token)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      (data.results || []).forEach(r => {
+        const q = Object.values(QUOTES).find(x => x.brapi === r.symbol);
+        if (!q || !r.regularMarketPrice) return;
+        q.price = r.regularMarketPrice;
+        q.pct = r.regularMarketChangePercent ?? q.pct;
+        q.time = new Date().toTimeString().slice(0, 8);
+      });
+    } catch {}
+  }
+
+  return {
+    CARD_DEFINITIONS,
+    QUOTES,
+    CARD_GROUPS,
+    BONDS_GROUPS,
+    CALENDAR_EVENTS,
+    fetchLiveRSSNews,
+    translateToPT,
+    fetchBinancePrices,
+    fetchLiveFX,
+    fetchBrapi,
+    fetchCNBCBonds
+  };
+})();
+
+</script>
+  <script>
+(() => {
+  const {
+    CARD_DEFINITIONS,
+    QUOTES,
+    CARD_GROUPS,
+    BONDS_GROUPS,
+    CALENDAR_EVENTS,
+    fetchLiveRSSNews,
+    translateToPT,
+    fetchBinancePrices,
+    fetchLiveFX,
+    fetchBrapi,
+    fetchCNBCBonds
+  } = window.ASK4_DATA;
+
+  const PROMPT_IDEAS = [
+    'O que está movendo o mercado hoje?',
+    'Como o calendário econômico pode impactar a bolsa hoje?',
+    'Qual a correlação entre DXY, petróleo WTI e Ibovespa agora?',
+    'Resuma as manchetes urgentes do ASK4NEWS nos últimos minutos.'
+  ];
+
+  const defaultFavs = ['VIX', 'BCOM', 'MIN_FERRO', 'WTI', 'DXY'];
+  const savedFavs = JSON.parse(localStorage.getItem('a4_favs') || 'null');
+  const defaultCards = Object.fromEntries(CARD_DEFINITIONS.map(c => [c.id, c.defaultOn]));
+  const savedCards = JSON.parse(localStorage.getItem('a4_cards') || 'null');
+
+  const state = {
+    favorites: Array.isArray(savedFavs) && savedFavs.length ? savedFavs : defaultFavs,
+    visibleCards: savedCards && typeof savedCards === 'object' ? { ...defaultCards, ...savedCards } : defaultCards,
+    news: [],
+    seenNewsIds: new Set(),
+    newsCat: 'ALL',
+    newsQuery: '',
+    newsFontSize: parseInt(localStorage.getItem('a4_news_fs') || '13', 10),
+    newsTranslated: false,
+    newsPaused: false,
+    soundEnabled: localStorage.getItem('pduz_sound') !== '0',
+    bondsGroup: 'ALL',
+    keys: {
+      brapi: localStorage.getItem('a4_key_brapi') || '',
+      finnhub: localStorage.getItem('a4_key_finnhub') || ''
+    }
+  };
+
+  // BIP SONORO NATIVO (WEB AUDIO API) PARA NOVAS NOTÍCIAS
+  let audioCtx = null;
+  function playNewsBeep() {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1174.66, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } catch {}
+  }
+
+  function fmt(val, dec = 2) {
+    return Number(val).toLocaleString('pt-BR', {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec
+    });
+  }
+
+  function toast(msg) {
+    const box = document.getElementById('toast-box');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+  }
+
+  // CLOCK + FAVORITOS
+  function renderFavoritos() {
+    const strip = document.getElementById('favoritos-strip');
+    const now = new Date();
+    const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+    const dia = dias[now.getDay()];
+    const hora = now.toTimeString().slice(0, 8);
+    const data = now.toLocaleDateString('pt-BR');
+
+    let html = `
+      <div class="fav-clock-card">
+        <span class="fav-clock-day">${dia}</span>
+        <span class="fav-clock-time" id="fav-clock-time">${hora}</span>
+        <span class="fav-clock-date">${data}</span>
+      </div>
+    `;
+
+    state.favorites.forEach(key => {
+      const q = QUOTES[key];
+      if (!q) return;
+      const cls = q.pct >= 0 ? 'up' : 'down';
+      const sign = q.pct >= 0 ? '' : '';
+      const arrow = q.pct >= 0 ? '⌃' : '⌄';
+      const low = q.low ?? q.price * 0.985;
+      const high = q.high ?? q.price * 1.015;
+      const posPct = Math.max(4, Math.min(96, ((q.price - low) / (high - low || 1)) * 100));
+
+      html += `
+        <div class="fav-card">
+          <div class="fav-card-top">
+            <span>${q.name}</span>
+            <button class="fav-remove-btn" data-rm-fav="${key}" title="Remover">${arrow}</button>
+          </div>
+          <div class="fav-card-mid">
+            <div>
+              <div class="fav-price">${fmt(q.price, q.dec)}</div>
+              <div class="fav-time">${q.time}</div>
+            </div>
+            <div class="fav-pct ${cls}">${sign}${q.pct.toFixed(2).replace('.', ',')}%</div>
+          </div>
+          <div class="fav-range-bar">
+            <div class="fav-range-fill ${cls}" style="width:${posPct}%"></div>
+            <div class="fav-range-dot" style="left:${posPct}%"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `<button id="btn-fav-add" class="fav-add-card" title="Adicionar favorito">+</button>`;
+    strip.innerHTML = html;
+  }
+
+  // DRAWER TOGGLES
+  function renderDrawer() {
+    const container = document.getElementById('drawer-toggles');
+    container.innerHTML = CARD_DEFINITIONS.map(c => `
+      <label class="toggle-row">
+        <input type="checkbox" data-toggle-card="${c.id}" ${state.visibleCards[c.id] ? 'checked' : ''} />
+        <span class="switch"></span>
+        <span>${c.label}</span>
+      </label>
+    `).join('');
+  }
+
+  // RENDER MARKET CARDS + CALENDAR
+  function renderDashboardCards() {
+    const grid = document.getElementById('dashboard-grid');
+    // Keep ask4news card at the top, remove dynamic cards before re-rendering
+    grid.querySelectorAll('[data-dynamic-card="1"]').forEach(el => el.remove());
+
+    const newsCard = grid.querySelector('[data-card-id="ask4news"]');
+    newsCard.classList.toggle('hidden', !state.visibleCards.ask4news);
+
+    const bondsCard = grid.querySelector('[data-card-id="bonds"]');
+    if (bondsCard) bondsCard.classList.toggle('hidden', !state.visibleCards.bonds);
+
+    Object.entries(CARD_GROUPS).forEach(([id, group]) => {
+      if (!state.visibleCards[id]) return;
+      const rows = group.keys.map(k => {
+        const q = QUOTES[k];
+        if (!q) return '';
+        const cls = q.pct >= 0 ? 'up' : 'down';
+        const sign = q.pct >= 0 ? '+' : '';
+        return `
+          <tr>
+            <td><div class="asset-cell"><span>${q.flag}</span><span>${q.name}</span></div></td>
+            <td class="num">${fmt(q.price, q.dec)}</td>
+            <td class="num ${cls}">${sign}${q.pct.toFixed(2).replace('.', ',')}%</td>
+            <td class="num" style="color:var(--text-dim);font-size:11px;">${q.time}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const card = document.createElement('article');
+      card.className = 'market-card';
+      card.dataset.cardId = id;
+      card.dataset.dynamicCard = '1';
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="att-time">AO VIVO</span>
+          <div class="card-title">${group.title}</div>
+          <span class="att-time"></span>
+        </div>
+        <div class="card-table-wrap">
+          <table class="mkt-table">
+            <thead>
+              <tr>
+                <th>ATIVO</th>
+                <th class="num">ÚLTIMO</th>
+                <th class="num">VAR %</th>
+                <th class="num"></th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    if (state.visibleCards.calendario) {
+      const calCard = document.createElement('article');
+      calCard.className = 'market-card';
+      calCard.dataset.cardId = 'calendario';
+      calCard.dataset.dynamicCard = '1';
+      calCard.innerHTML = `
+        <div class="card-header">
+          <span class="att-time">MACRO</span>
+          <div class="card-title">📅 CALENDÁRIO</div>
+          <span class="att-time"></span>
+        </div>
+        <div class="calendar-wrap">
+          <table class="cal-table">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>País</th>
+                <th>Imp.</th>
+                <th>Evento</th>
+                <th>Atual</th>
+                <th>Proj.</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${CALENDAR_EVENTS.map(ev => `
+                <tr>
+                  <td>${ev.time}</td>
+                  <td>${ev.flag}</td>
+                  <td><span class="cal-bulls ${ev.bulls === 3 ? 'high' : ''}">${'★'.repeat(ev.bulls)}</span></td>
+                  <td><b>${ev.event}</b></td>
+                  <td><b>${ev.actual}</b></td>
+                  <td>${ev.forecast}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      grid.appendChild(calCard);
+    }
+  }
+
+  function renderBondsCard() {
+    const body = document.getElementById('bonds-body');
+    if (!body) return;
+    const groups = state.bondsGroup === 'ALL'
+      ? BONDS_GROUPS
+      : BONDS_GROUPS.filter(g => g.id === state.bondsGroup);
+
+    body.innerHTML = groups.map(g => `
+      <div class="bonds-group-title">${g.title}</div>
+      <table class="bonds-table">
+        <thead>
+          <tr>
+            <th>SYMBOL</th>
+            <th class="num">YIELD</th>
+            <th class="num">CHANGE</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${g.rows.map(r => {
+            let chgHtml = '<span class="bond-unch">UNCH</span>';
+            if (r.change > 0) {
+              chgHtml = `<span class="up">+${r.change.toFixed(3).replace('.', ',')} ▲</span>`;
+            } else if (r.change < 0) {
+              chgHtml = `<span class="down">${r.change.toFixed(3).replace('.', ',')} ▼</span>`;
+            }
+            return `
+              <tr>
+                <td><b>${r.symbol}</b></td>
+                <td class="num">${r.yield.toFixed(3).replace('.', ',')}</td>
+                <td class="num">${chgHtml}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `).join('');
+  }
+
+  // PDUZnews RENDER & LIVE POLLING (FILA DESLIZANTE DE ATÉ 50 POSIÇÕES)
+  async function refreshNews(isInitial = false, force = false) {
+    if (state.newsPaused && !isInitial && !force) return;
+    const fetched = await fetchLiveRSSNews();
+    const freshItems = [];
+
+    fetched.forEach(item => {
+      if (!state.seenNewsIds.has(item.id)) {
+        if (!isInitial) item.isNew = true;
+        state.seenNewsIds.add(item.id);
+        freshItems.push(item);
+      }
+    });
+
+    if (isInitial) {
+      state.news = fetched.slice(0, 50);
+    } else if (freshItems.length > 0) {
+      // Novas notícias entram no topo (posição 1), ordenadas por mais recente e limitadas a 50
+      state.news = [...freshItems, ...state.news]
+        .sort((a, b) => b.ts - a.ts)
+        .slice(0, 50);
+    }
+
+    // Evita crescimento de memória no Set de IDs vistos
+    if (state.seenNewsIds.size > 200) {
+      state.seenNewsIds = new Set(state.news.map(n => n.id));
+    }
+
+    if (state.newsTranslated) {
+      await Promise.all(state.news.slice(0, 25).map(async n => {
+        if (!n.headlinePt) n.headlinePt = await translateToPT(n.headline);
+      }));
+    }
+    renderNewsTable();
+    const attEl = document.getElementById('news-last-att');
+    if (attEl) attEl.textContent = `Att: ${new Date().toTimeString().slice(0, 5)}`;
+
+    if (!isInitial && freshItems.length > 0) {
+      playNewsBeep();
+      toast(`📰 ${freshItems.length} nova(s) notícia(s) no PDUZnews`);
+    }
+  }
+
+  async function refreshBonds() {
+    const ok = await fetchCNBCBonds();
+    renderBondsCard();
+    const bdg = document.getElementById('bonds-src-badge');
+    if (bdg) bdg.textContent = ok ? 'CNBC LIVE' : 'REF';
+    const attEl = document.getElementById('bonds-last-att');
+    if (attEl) attEl.textContent = `Att: ${new Date().toTimeString().slice(0, 5)}`;
+    return ok;
+  }
+
+  function renderNewsTable() {
+    const tbody = document.getElementById('ask4news-body');
+    let list = state.news;
+
+    if (state.newsCat === 'URGENT') {
+      list = list.filter(n => n.level === 'urgent');
+    } else if (state.newsCat !== 'ALL') {
+      list = list.filter(n => n.cat === state.newsCat);
+    }
+
+    if (state.newsQuery) {
+      const q = state.newsQuery.toLowerCase();
+      list = list.filter(n =>
+        n.headline.toLowerCase().includes(q) ||
+        (n.headlinePt && n.headlinePt.toLowerCase().includes(q)) ||
+        n.source.toLowerCase().includes(q)
+      );
+    }
+
+    tbody.innerHTML = list.map(n => {
+      const text = state.newsTranslated && n.headlinePt ? n.headlinePt : n.headline;
+      return `
+        <tr class="${n.isNew ? 'new-flash' : ''}">
+          <td class="col-time">${n.time} &nbsp; ${n.dateStr}</td>
+          <td>
+            <div class="headline-text ${n.level}" style="font-size:${state.newsFontSize}px">
+              ${text}
+            </div>
+          </td>
+          <td class="col-source">
+            <a class="source-link" href="${n.link}" target="_blank" rel="noopener noreferrer">${n.source}</a>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // AI ANALYSIS (GEMINI API IF CONFIGURED, OR SMART LOCAL CORRELATION)
+  async function generateAIAnalysis(customPrompt) {
+    const outBox = document.getElementById('ai-output-box');
+    const outContent = document.getElementById('ai-output-content');
+    outBox.classList.remove('hidden');
+    outContent.textContent = 'Analisando índices, manchetes em tempo real e calendário...';
+
+    const prompt = customPrompt || document.getElementById('ai-prompt-input').value.trim() || PROMPT_IDEAS[state.ideaIndex];
+    const topNews = state.news.slice(0, 6).map(n => `- [${n.source}] ${n.headline}`).join('\n');
+    const snap = ['VIX', 'DXY', 'WTI', 'IBOV', 'SP500', 'BTC'].map(k => `${QUOTES[k].name}: ${QUOTES[k].price} (${QUOTES[k].pct}%)`).join(' | ');
+
+    if (state.keys.gemini) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Você é um estrategista de mercado financeiro. Responda em português, de forma direta e objetiva.\nPergunta: ${prompt}\nCotações atuais: ${snap}\nManchetes recentes:\n${topNews}`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) {
+          outContent.textContent = txt;
+          return;
+        }
+      } catch {}
+    }
+
+    // Instant local summary fallback (zero API key needed)
+    const urgentCount = state.news.filter(n => n.level === 'urgent').length;
+    const dxyDir = QUOTES.DXY.pct >= 0 ? 'em alta (pressão sobre emergentes/commodities)' : 'em queda (alívio para ativos de risco)';
+    const vixDir = QUOTES.VIX.pct >= 0 ? 'subindo (maior aversão a risco)' : 'recuando (apetite a risco mais estável)';
+    outContent.textContent =
+      `📊 Leitura Rápida do Mercado (${new Date().toTimeString().slice(0, 5)}):\n` +
+      `• DXY em ${QUOTES.DXY.price} (${QUOTES.DXY.pct}%), operando ${dxyDir}.\n` +
+      `• VIX em ${QUOTES.VIX.price} (${QUOTES.VIX.pct}%), ${vixDir}.\n` +
+      `• IBOV: ${fmt(QUOTES.IBOV.price, 2)} (${QUOTES.IBOV.pct}%) | S&P500: ${fmt(QUOTES.SP500.price, 2)} (${QUOTES.SP500.pct}%) | BTC: ${fmt(QUOTES.BTC.price, 2)} (${QUOTES.BTC.pct}%).\n` +
+      `• ASK4NEWS monitorando ${state.news.length} manchetes ao vivo (${urgentCount} urgentes em vermelho).\n` +
+      `💡 Dica: adicione sua chave gratuita do Gemini em ⚙ para análises profundas personalizadas.`;
+  }
+
+  // BINANCE LIVE WEBSOCKET
+  function connectBinanceWS() {
+    try {
+      const ws = new WebSocket('wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker/solusdt@miniTicker/xrpusdt@miniTicker');
+      ws.onmessage = evt => {
+        const msg = JSON.parse(evt.data);
+        if (!msg.data || !msg.data.s) return;
+        const q = Object.values(QUOTES).find(x => x.binance === msg.data.s);
+        if (!q) return;
+        const c = parseFloat(msg.data.c);
+        const o = parseFloat(msg.data.o);
+        q.price = c;
+        q.pct = o ? ((c - o) / o) * 100 : q.pct;
+        q.time = new Date().toTimeString().slice(0, 8);
+      };
+    } catch {}
+  }
+
+  // EVENTS
+  function bindEvents() {
+    const drawer = document.getElementById('cards-drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+
+    const closeDrawer = () => {
+      drawer.classList.remove('open');
+      backdrop.classList.add('hidden');
+    };
+
+    document.getElementById('btn-menu').addEventListener('click', () => {
+      drawer.classList.add('open');
+      backdrop.classList.remove('hidden');
+    });
+    document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    document.getElementById('drawer-toggles').addEventListener('change', e => {
+      const input = e.target.closest('input[data-toggle-card]');
+      if (!input) return;
+      state.visibleCards[input.dataset.toggleCard] = input.checked;
+      localStorage.setItem('a4_cards', JSON.stringify(state.visibleCards));
+      renderDashboardCards();
+    });
+
+    // Favoritos remove / add
+    document.getElementById('favoritos-strip').addEventListener('click', e => {
+      const rm = e.target.closest('[data-rm-fav]');
+      if (rm) {
+        state.favorites = state.favorites.filter(k => k !== rm.dataset.rmFav);
+        localStorage.setItem('a4_favs', JSON.stringify(state.favorites));
+        renderFavoritos();
+        return;
+      }
+      if (e.target.closest('#btn-fav-add')) {
+        const list = document.getElementById('fav-modal-list');
+        list.innerHTML = Object.entries(QUOTES).map(([k, q]) => `
+          <div class="fav-pick-row" data-pick-fav="${k}">
+            <span>${q.flag} <b>${q.name}</b></span>
+            <span>${fmt(q.price, q.dec)}</span>
+          </div>
+        `).join('');
+        document.getElementById('fav-modal').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('fav-modal-close').addEventListener('click', () => document.getElementById('fav-modal').classList.add('hidden'));
+    document.getElementById('fav-modal-list').addEventListener('click', e => {
+      const row = e.target.closest('[data-pick-fav]');
+      if (!row) return;
+      const key = row.dataset.pickFav;
+      if (!state.favorites.includes(key)) {
+        state.favorites.push(key);
+        localStorage.setItem('a4_favs', JSON.stringify(state.favorites));
+        renderFavoritos();
+      }
+      document.getElementById('fav-modal').classList.add('hidden');
+    });
+
+    // ASK4NEWS controls
+    document.getElementById('news-font-inc').addEventListener('click', () => {
+      state.newsFontSize = Math.min(18, state.newsFontSize + 1);
+      localStorage.setItem('a4_news_fs', state.newsFontSize);
+      renderNewsTable();
+    });
+    document.getElementById('news-font-dec').addEventListener('click', () => {
+      state.newsFontSize = Math.max(11, state.newsFontSize - 1);
+      localStorage.setItem('a4_news_fs', state.newsFontSize);
+      renderNewsTable();
+    });
+
+    document.getElementById('btn-translate-news').addEventListener('click', async e => {
+      state.newsTranslated = !state.newsTranslated;
+      e.target.classList.toggle('active', state.newsTranslated);
+      e.target.textContent = state.newsTranslated ? '🌐 Versão original' : '🌐 Traduzir';
+      if (state.newsTranslated) {
+        toast('Traduzindo manchetes em inglês para Português...');
+        await Promise.all(state.news.slice(0, 25).map(async n => {
+          if (!n.headlinePt) n.headlinePt = await translateToPT(n.headline);
+        }));
+      }
+      renderNewsTable();
+    });
+
+    document.getElementById('btn-pause-news').addEventListener('click', e => {
+      state.newsPaused = !state.newsPaused;
+      e.target.textContent = state.newsPaused ? '▶' : '⏸';
+      toast(state.newsPaused ? 'ASK4NEWS pausado.' : 'ASK4NEWS ao vivo retomado.');
+    });
+
+    document.getElementById('news-cat-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.ncat');
+      if (!btn) return;
+      document.querySelectorAll('.ncat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.newsCat = btn.dataset.cat;
+      renderNewsTable();
+    });
+
+    document.getElementById('news-search').addEventListener('input', e => {
+      state.newsQuery = e.target.value;
+      renderNewsTable();
+    });
+
+    // Bonds tabs & refresh
+    document.getElementById('bonds-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.btab');
+      if (!btn) return;
+      document.querySelectorAll('.btab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.bondsGroup = btn.dataset.bgroup;
+      renderBondsCard();
+    });
+
+    document.getElementById('btn-refresh-bonds').addEventListener('click', async () => {
+      const ok = await refreshBonds();
+      toast(ok ? 'PDUZ Bonds atualizados via CNBC.' : 'PDUZ Bonds exibindo valores de referência.');
+    });
+
+    // Sound toggle for PDUZnews
+    const soundBtn = document.getElementById('btn-sound-news');
+    const syncSoundBtn = () => {
+      soundBtn.classList.toggle('active', state.soundEnabled);
+      soundBtn.textContent = state.soundEnabled ? '🔊 Bip ON' : '🔇 Bip OFF';
+    };
+    syncSoundBtn();
+    soundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem('pduz_sound', state.soundEnabled ? '1' : '0');
+      syncSoundBtn();
+      if (state.soundEnabled) playNewsBeep();
+    });
+
+    // Refresh & Settings
+    document.getElementById('btn-refresh-all').addEventListener('click', async () => {
+      toast('Atualizando PDUZnews, PDUZ Bonds e cotações...');
+      await Promise.allSettled([refreshNews(false, true), refreshBonds(), fetchBinancePrices(), fetchLiveFX(), fetchBrapi(state.keys.brapi)]);
+      renderFavoritos();
+      renderDashboardCards();
+    });
+
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      document.getElementById('cfg-brapi').value = state.keys.brapi;
+      document.getElementById('cfg-finnhub').value = state.keys.finnhub;
+      document.getElementById('cfg-modal').classList.remove('hidden');
+    });
+    document.getElementById('cfg-modal-close').addEventListener('click', () => document.getElementById('cfg-modal').classList.add('hidden'));
+    document.getElementById('cfg-save').addEventListener('click', () => {
+      state.keys.brapi = document.getElementById('cfg-brapi').value.trim();
+      state.keys.finnhub = document.getElementById('cfg-finnhub').value.trim();
+      localStorage.setItem('a4_key_brapi', state.keys.brapi);
+      localStorage.setItem('a4_key_finnhub', state.keys.finnhub);
+      document.getElementById('cfg-modal').classList.add('hidden');
+      toast('Configurações salvas!');
+      fetchBrapi(state.keys.brapi).then(() => { renderFavoritos(); renderDashboardCards(); });
+    });
+  }
+
+  async function boot() {
+    renderDrawer();
+    renderFavoritos();
+    renderBondsCard();
+    renderDashboardCards();
+    bindEvents();
+    connectBinanceWS();
+
+    await Promise.allSettled([
+      refreshNews(true, true),
+      refreshBonds(),
+      fetchBinancePrices(),
+      fetchLiveFX(),
+      fetchBrapi(state.keys.brapi)
+    ]);
+    renderFavoritos();
+    renderDashboardCards();
+
+    // Relógio ao vivo a cada 1s
+    setInterval(() => {
+      const el = document.getElementById('fav-clock-time');
+      if (el) el.textContent = new Date().toTimeString().slice(0, 8);
+    }, 1000);
+
+    // Atualiza cards de cripto/favoritos a cada 4s
+    setInterval(() => {
+      renderFavoritos();
+      renderDashboardCards();
+    }, 4000);
+
+    // PDUZnews: polling contínuo (60s) + atualização FORÇADA garantida a cada 5 minutos (300.000ms)
+    setInterval(() => refreshNews(false, false), 60000);
+    setInterval(() => refreshNews(false, true), 300000);
+
+    // PDUZ Bonds (CNBC): atualização automática (60s) + refresh FORÇADO a cada 10 minutos (600.000ms)
+    setInterval(() => refreshBonds(), 60000);
+    setInterval(() => refreshBonds(), 600000);
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+
+</script>
+</body>
+</html>
+
